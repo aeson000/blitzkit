@@ -1,10 +1,8 @@
-import { useId, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 
 // Radix's ShadowInnerIcon with a plus cut into its top right. Its paths are
 // copied since Button sizes every svg inside it, nested ones included
 export function CamouflageAddIcon(props: ComponentProps<"svg">) {
-  const mask = useId();
-
   return (
     <svg
       width="15"
@@ -15,7 +13,7 @@ export function CamouflageAddIcon(props: ComponentProps<"svg">) {
       {...props}
     >
       <mask
-        id={mask}
+        id="camouflage-add-icon-mask"
         maskUnits="userSpaceOnUse"
         x="0"
         y="0"
@@ -27,7 +25,7 @@ export function CamouflageAddIcon(props: ComponentProps<"svg">) {
       </mask>
 
       <g
-        mask={`url(#${mask})`}
+        mask="url(#camouflage-add-icon-mask)"
         fill="currentColor"
         fillRule="evenodd"
         clipRule="evenodd"
