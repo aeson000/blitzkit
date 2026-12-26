@@ -114,9 +114,10 @@ function wears(look: Look, item: ShopCamouflage) {
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN:
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY:
       return look.skin === item.camouflage.id;
-  }
 
-  throw new Error(`Unknown camouflage visual type ${item.visualType}`);
+    default:
+      throw new Error(`Unknown camouflage visual type ${item.visualType}`);
+  }
 }
 
 export function TankopediaCamouflageDrawer() {

@@ -81,9 +81,10 @@ function visualType(type: number | undefined) {
 
     case 2:
       return CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY;
-  }
 
-  throw new Error(`Unknown camouflage visual type ${type}`);
+    default:
+      throw new Error(`Unknown camouflage visual type ${type}`);
+  }
 }
 
 function decalTile(tile: CamouflagesYamlDecalTile | undefined) {
@@ -155,9 +156,10 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
         case "voiceover":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_VOICEOVER);
           continue;
-      }
 
-      throw new Error(`Unknown camouflage kind "${name}"`);
+        default:
+          throw new Error(`Unknown camouflage kind "${name}"`);
+      }
     }
 
     return kinds;

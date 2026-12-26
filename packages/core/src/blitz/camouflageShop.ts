@@ -116,9 +116,10 @@ function isInSlot(camouflage: Camouflage, slot: CamouflageKind) {
     case CamouflageKind.CAMOUFLAGE_KIND_CUSTOMIZATION:
     case CamouflageKind.CAMOUFLAGE_KIND_VOICEOVER:
       return camouflage.kinds.includes(slot);
-  }
 
-  throw new Error(`Unknown camouflage slot ${slot}`);
+    default:
+      throw new Error(`Unknown camouflage slot ${slot}`);
+  }
 }
 
 /**

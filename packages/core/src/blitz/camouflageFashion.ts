@@ -185,9 +185,10 @@ function readTileColor(
       fashion.decalTileColors[slot] = [color[0], color[1], color[2], color[3]];
 
       return;
-  }
 
-  throw new Error(`Unexpected ${color.length} component tile color`);
+    default:
+      throw new Error(`Unexpected ${color.length} component tile color`);
+  }
 }
 
 // each map's textures, by CamouflageSlot
