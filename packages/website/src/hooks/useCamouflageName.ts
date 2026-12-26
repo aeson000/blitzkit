@@ -1,4 +1,4 @@
-import { unwrapper } from "@blitzkit/i18n";
+import { gameLiterals, unwrapper } from "@blitzkit/i18n";
 import type { Camouflage } from "@blitzkit/protos";
 import { useCallback, useMemo } from "react";
 import { SKIN_NUMBER } from "../config/skinNumber";
@@ -11,7 +11,7 @@ export function useCamouflageName() {
 
   return useCallback(
     (camouflage: Camouflage) =>
-      unwrap(camouflage.name).replace("%(camo_num)", SKIN_NUMBER),
+      gameLiterals(unwrap(camouflage.name), { camo_num: SKIN_NUMBER }),
     [unwrap],
   );
 }
