@@ -191,7 +191,7 @@ function preparePart(part: Object3D) {
 }
 
 function attachmentPlacementsPath(id: number) {
-  return alias("models_legendary", `${id}/attachments.glb`);
+  return alias("models_legendary", `tanks/${id}/attachments.glb`);
 }
 
 function attachmentPartPath(part: string) {
@@ -199,7 +199,7 @@ function attachmentPartPath(part: string) {
 }
 
 function skinPath(id: number, skin: number) {
-  return alias("models_legendary", `${id}/skins/${skin}.glb`);
+  return alias("models_legendary", `tanks/${id}/skins/${skin}.glb`);
 }
 
 function skinKey(id: number, loader: SkinLoader, skin: number) {

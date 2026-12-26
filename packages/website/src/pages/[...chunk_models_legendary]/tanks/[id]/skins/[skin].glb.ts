@@ -16,24 +16,24 @@ import {
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, mergeDocuments, unpartition } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
-import { api } from "../../../../api/dynamic";
-import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
-import { SKIN_NUMBER } from "../../../../config/skinNumber";
-import { BlitzkitParticleEffectExtension } from "../../../../three/particles/extension";
-import { customizationParts } from "../../../../core/blitzkit/customizationParts";
+import { api } from "../../../../../api/dynamic";
+import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
+import { SKIN_NUMBER } from "../../../../../config/skinNumber";
+import { BlitzkitParticleEffectExtension } from "../../../../../three/particles/extension";
+import { customizationParts } from "../../../../../core/blitzkit/customizationParts";
 import {
   sc2ToGltfQuaternion,
   sc2ToGltfScale,
   sc2ToGltfVector,
-} from "../../../../core/blitzkit/sc2Axes";
-import { switcherStates } from "../../../../core/blitzkit/switcherStates";
-import { tankSlots } from "../../../../core/blitzkit/tankSlots";
-import { vfs } from "../../../../core/blitzkit/vfs";
+} from "../../../../../core/blitzkit/sc2Axes";
+import { switcherStates } from "../../../../../core/blitzkit/switcherStates";
+import { tankSlots } from "../../../../../core/blitzkit/tankSlots";
+import { vfs } from "../../../../../core/blitzkit/vfs";
 import {
   extractMaterials,
   extractModel,
-} from "../../../[...chunk_models_tanks]/[id]/model.glb";
-import { getStaticPaths as _getStaticPaths } from "../../_index";
+} from "../../../../[...chunk_models_tanks]/[id]/model.glb";
+import { getStaticPaths as _getStaticPaths } from "../../../_index";
 
 const SKIN_NUMBER_SLOTS = 5;
 const DIGIT_COLUMNS = 5;

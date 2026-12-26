@@ -8,18 +8,18 @@ import {
 import type { TankDefinition } from "@blitzkit/protos";
 import { Document, NodeIO, type Node } from "@gltf-transform/core";
 import type { APIContext } from "astro";
-import { api } from "../../../api/dynamic";
-import { mixStaticPaths } from "../../../astro/mixStaticPaths";
-import { customizationParts } from "../../../core/blitzkit/customizationParts";
+import { api } from "../../../../api/dynamic";
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { customizationParts } from "../../../../core/blitzkit/customizationParts";
 import {
   sc2ToGltfQuaternion,
   sc2ToGltfScale,
   sc2ToGltfVector,
-} from "../../../core/blitzkit/sc2Axes";
-import { switcherStates } from "../../../core/blitzkit/switcherStates";
-import { tankSlots } from "../../../core/blitzkit/tankSlots";
-import { vfs } from "../../../core/blitzkit/vfs";
-import { getStaticPaths as _getStaticPaths } from "../_index";
+} from "../../../../core/blitzkit/sc2Axes";
+import { switcherStates } from "../../../../core/blitzkit/switcherStates";
+import { tankSlots } from "../../../../core/blitzkit/tankSlots";
+import { vfs } from "../../../../core/blitzkit/vfs";
+import { getStaticPaths as _getStaticPaths } from "../../_index";
 
 const tanks = await api.tanks();
 const camouflages = await api.camouflages();
