@@ -248,7 +248,7 @@ function Group({ group, characteristics }: GroupProps) {
 
       {rows.map((row) =>
         "label" in row ? (
-          <LabelRow key={`label:${row.label}`} label={row.label} />
+          <LabelRow key={`label-${row.label}`} label={row.label} />
         ) : (
           <Row key={row.name} config={row} characteristics={characteristics} />
         ),
