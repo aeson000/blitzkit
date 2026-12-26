@@ -3,6 +3,7 @@ import { camouflageSwatchURL } from "../../core/blitzkit/camouflageSwatchURL";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
 import { useStrings } from "../../hooks/useStrings";
 import { CamouflageDrawerTab } from "../../tankopedia/camouflageDrawerTab";
+import { camouflageTab } from "../../tankopedia/camouflageTab";
 import { CamouflageAddIcon } from "../CamouflageAddIcon";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -11,8 +12,7 @@ import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 interface TankopediaSkinSwitcherProps {
-  tankCamouflages: ShopCamouflage[];
-  tankAttachments: ShopCamouflage[];
+  items: ShopCamouflage[];
   wornCamouflage?: ShopCamouflage;
   wornAttachment?: ShopCamouflage;
   hasAttachments: boolean;
@@ -21,8 +21,7 @@ interface TankopediaSkinSwitcherProps {
 }
 
 export function TankopediaSkinSwitcher({
-  tankCamouflages,
-  tankAttachments,
+  items,
   wornCamouflage,
   wornAttachment,
   hasAttachments,
@@ -33,7 +32,7 @@ export function TankopediaSkinSwitcher({
     <div className={styles["skin-switcher"]}>
       <SwitcherGroup
         tab={CamouflageDrawerTab.Camouflages}
-        items={tankCamouflages}
+        items={items}
         worn={wornCamouflage}
         onToggleItem={onToggleItem}
         onToggleTab={onToggleTab}
@@ -42,7 +41,7 @@ export function TankopediaSkinSwitcher({
       {hasAttachments && (
         <SwitcherGroup
           tab={CamouflageDrawerTab.Attachments}
-          items={tankAttachments}
+          items={items}
           worn={wornAttachment}
           onToggleItem={onToggleItem}
           onToggleTab={onToggleTab}
@@ -74,10 +73,11 @@ function SwitcherGroup({
 
   // a worn item that has no button of its own shows in place of the +
   const wornElsewhere = worn !== undefined && !items.includes(worn);
+  const tabItems = items.filter((item) => camouflageTab(item) === tab);
 
   return (
     <div className={styles.group}>
-      {items.map((item) => {
+      {tabItems.map((item) => {
         const name = camouflageName(item.camouflage);
         const selected = item === worn;
 
