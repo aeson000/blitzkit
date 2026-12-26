@@ -1,6 +1,7 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
-import { Fragment, useRef } from "react";
+import { isEqual } from "lodash-es";
+import { Fragment, memo, useRef } from "react";
 import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { RANKING_STEPS } from "../../config/rankings";
@@ -16,6 +17,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia, TankopediaRelativeAgainst } from "../../stores/tankopedia";
 import type { CharacteristicRank } from "../../tankopedia/calculateRankings";
 import {
+  CharacteristicRanking,
   CharacteristicType,
   type CharacteristicName,
   type CharacteristicRenderConfig,
@@ -25,6 +27,7 @@ import {
   type ToyName,
   type ToyRenderConfig,
 } from "../../types/characteristics";
+import { DuelSide } from "../../types/duelSide";
 import { Heading } from "../Heading";
 import { SegmentedControl } from "../SegmentedControl";
 import { CharacteristicDelta } from "../CharacteristicDelta";
@@ -45,7 +48,7 @@ export const TankopediaCharacteristics = withErrorWrapper(
 function Content({ id }: TankopediaCharacteristicsProps) {
   Tankopedia.useInitialization(() => tanks.tanks[id], import.meta.env.SSR);
 
-  const characteristics = useCharacteristics("protagonist");
+  const characteristics = useCharacteristics(DuelSide.Protagonist);
   const rankings = useRankings(characteristics);
   const previous = usePrevious(characteristics);
 
@@ -79,8 +82,8 @@ function hasToy(
 }
 
 function itemKey(item: GroupItem) {
-  if ("toy" in item) return `toy:${item.toy}`;
-  if ("label" in item) return `label:${item.label}`;
+  if ("toy" in item) return `toy-${item.toy}`;
+  if ("label" in item) return `label-${item.label}`;
   return item.name;
 }
 
@@ -187,7 +190,14 @@ interface ItemProps {
   ranking?: CharacteristicRank;
 }
 
-function Item({ config, value, previous, ranking }: ItemProps) {
+// Most items stay the same when the loadout changes, but their lists and rankings
+// are always new objects, so they're compared deeply
+const Item = memo(function Item({
+  config,
+  value,
+  previous,
+  ranking,
+}: ItemProps) {
   const strings = useStrings();
 
   return (
@@ -228,7 +238,7 @@ function Item({ config, value, previous, ranking }: ItemProps) {
       </div>
     </span>
   );
-}
+}, isEqual);
 
 interface DeltaProps {
   config: CharacteristicRenderConfig;
@@ -237,7 +247,9 @@ interface DeltaProps {
 }
 
 function Delta({ config, value, previous }: DeltaProps) {
-  if (previous === undefined) return null;
+  if (previous === undefined || config.ranking === CharacteristicRanking.None) {
+    return null;
+  }
 
   const delta = value - previous;
 
@@ -248,7 +260,7 @@ function Delta({ config, value, previous }: DeltaProps) {
 }
 
 function CompareOptions() {
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const relativeAgainst = Tankopedia.use((state) => state.relative_against);
 
   const strings = useStrings();

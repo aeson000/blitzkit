@@ -1,30 +1,32 @@
 import type { AugmentNode } from "@blitzkit/protos";
-import { useDuelModules } from "../../hooks/useDuelModules";
-import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
+import { useDuelModule } from "../../hooks/useDuelModule";
 import { compareAugment } from "../../tankopedia/augments";
+import { getLoadoutDuel } from "../../tankopedia/getLoadoutDuel";
+import { DuelSide } from "../../types/duelSide";
 import { LoadoutEffects } from "../LoadoutEffects";
 
 interface LoadoutAugmentsEffectsProps {
   node: AugmentNode;
-  separated: boolean;
+  headless: boolean;
 }
 
 export function LoadoutAugmentsEffects({
   node,
-  separated,
+  headless,
 }: LoadoutAugmentsEffectsProps) {
-  const { tank } = useDuelModules("protagonist");
-  const duel = useLoadoutDuel("protagonist");
+  const tank = useDuelModule(DuelSide.Protagonist, "tank");
 
   return (
     <LoadoutEffects
-      separated={separated}
-      duel={duel}
-      change={compareAugment(
-        duel.protagonist,
-        tank.augment_progression!,
-        node.id,
-      )}
+      headless={headless}
+      getDuel={() => getLoadoutDuel(DuelSide.Protagonist)}
+      compare={({ members }) =>
+        compareAugment(
+          members[DuelSide.Protagonist],
+          tank.augment_progression!,
+          node.id,
+        )
+      }
     />
   );
 }

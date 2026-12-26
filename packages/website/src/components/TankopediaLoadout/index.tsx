@@ -3,15 +3,17 @@ import { useCallback } from "react";
 import { api } from "../../api/dynamic";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
-import { useDuelModules } from "../../hooks/useDuelModules";
-import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
+import { useCharacteristic } from "../../hooks/useCharacteristic";
+import { useDuelModule } from "../../hooks/useDuelModule";
 import { Tankopedia } from "../../stores/tankopedia";
 import { selectAllAugments, toggleAugment } from "../../tankopedia/augments";
+import { getLoadoutDuel } from "../../tankopedia/getLoadoutDuel";
 import {
   ModuleExtreme,
   selectAllModules,
 } from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
+import { DuelSide } from "../../types/duelSide";
 import { LoadoutAugments } from "../LoadoutAugments";
 import { LoadoutConsumables } from "../LoadoutConsumables";
 import { LoadoutEquipment } from "../LoadoutEquipment";
@@ -33,6 +35,12 @@ export const TankopediaLoadout = withErrorWrapper(
   withLocale<TankopediaLoadoutProps>(Content),
 );
 
+function getDuel() {
+  return getLoadoutDuel(DuelSide.Protagonist);
+}
+
+// Each section only subscribes to what it shows, since rendering its buttons and
+// their tooltips is slow. Tooltips read the rest of the loadout as they open
 function Content({ id }: TankopediaLoadoutProps) {
   Tankopedia.useInitialization(() => tanks.tanks[id], import.meta.env.SSR);
 
@@ -53,21 +61,25 @@ function Content({ id }: TankopediaLoadoutProps) {
 }
 
 function Modules() {
-  const protagonist = useDuelModules("protagonist");
-  const duel = useLoadoutDuel("protagonist");
+  const tank = useDuelModule(DuelSide.Protagonist, "tank");
+  const turret = useDuelModule(DuelSide.Protagonist, "turret");
+  const gun = useDuelModule(DuelSide.Protagonist, "gun");
+  const engine = useDuelModule(DuelSide.Protagonist, "engine");
+  const track = useDuelModule(DuelSide.Protagonist, "track");
 
   function setAll(extreme: ModuleExtreme) {
     Tankopedia.mutate((draft) => {
-      selectAllModules(draft.protagonist, protagonist.tank, extreme);
+      selectAllModules(draft.members[DuelSide.Protagonist], tank, extreme);
     });
   }
 
   return (
     <LoadoutModules
-      duel={duel}
+      mounted={{ tank, turret, gun, engine, track }}
+      getDuel={getDuel}
       onSelect={(unlock) => {
         Tankopedia.mutate((draft) => {
-          selectModule(draft.protagonist, protagonist.tank, unlock);
+          selectModule(draft.members[DuelSide.Protagonist], tank, unlock);
         });
       }}
       onStock={() => setAll(ModuleExtreme.Stock)}
@@ -77,16 +89,20 @@ function Modules() {
 }
 
 function Augments() {
-  const protagonist = useDuelModules("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist.augments);
-  const progression = protagonist.tank.augment_progression;
+  const { augment_progression: progression } = useDuelModule(
+    DuelSide.Protagonist,
+    "tank",
+  );
+  const selected = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].augments,
+  );
 
   const handleToggle = useCallback(
     (id: number) => {
       if (progression === undefined) return;
 
       Tankopedia.mutate((draft) => {
-        toggleAugment(draft.protagonist, progression, id);
+        toggleAugment(draft.members[DuelSide.Protagonist], progression, id);
       });
     },
     [progression],
@@ -97,7 +113,11 @@ function Augments() {
       if (progression === undefined) return;
 
       Tankopedia.mutate((draft) => {
-        selectAllAugments(draft.protagonist, progression, extreme);
+        selectAllAugments(
+          draft.members[DuelSide.Protagonist],
+          progression,
+          extreme,
+        );
       });
     },
     [progression],
@@ -121,15 +141,16 @@ function Augments() {
 }
 
 function Shells() {
-  const protagonist = useDuelModules("protagonist");
+  const gun = useDuelModule(DuelSide.Protagonist, "gun");
+  const shell = useDuelModule(DuelSide.Protagonist, "shell");
 
   return (
     <LoadoutShells
-      gun={protagonist.gun}
-      selected={protagonist.shell.id}
+      gun={gun}
+      selected={shell.id}
       onSelect={(id) => {
         Tankopedia.mutate((draft) => {
-          draft.protagonist.shell = id;
+          draft.members[DuelSide.Protagonist].shell = id;
         });
       }}
     />
@@ -137,14 +158,19 @@ function Shells() {
 }
 
 function Equipment() {
-  const duel = useLoadoutDuel("protagonist");
+  const tank = useDuelModule(DuelSide.Protagonist, "tank");
+  const selected = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].equipment,
+  );
 
   return (
     <LoadoutEquipment
-      duel={duel}
+      tank={tank}
+      selected={selected}
+      getDuel={getDuel}
       onToggle={(slotIndex, optionIndex) => {
         Tankopedia.mutate((draft) => {
-          const current = draft.protagonist.equipment;
+          const current = draft.members[DuelSide.Protagonist].equipment;
 
           if (current[slotIndex] === optionIndex) delete current[slotIndex];
           else current[slotIndex] = optionIndex;
@@ -152,7 +178,7 @@ function Equipment() {
       }}
       onClear={() => {
         Tankopedia.mutate((draft) => {
-          draft.protagonist.equipment = {};
+          draft.members[DuelSide.Protagonist].equipment = {};
         });
       }}
     />
@@ -160,19 +186,25 @@ function Equipment() {
 }
 
 function Provisions() {
-  const protagonist = useDuelModules("protagonist");
-  const duel = useLoadoutDuel("protagonist");
+  const tank = useDuelModule(DuelSide.Protagonist, "tank");
+  const gun = useDuelModule(DuelSide.Protagonist, "gun");
+  const selected = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].provisions,
+  );
 
   return (
     <LoadoutProvisions
-      duel={duel}
+      tank={tank}
+      gun={gun}
+      selected={selected}
+      getDuel={getDuel}
       onToggle={(id) => {
         Tankopedia.mutate((draft) => {
-          const list = draft.protagonist.provisions;
+          const list = draft.members[DuelSide.Protagonist].provisions;
           const index = list.indexOf(id);
 
           if (index === -1) {
-            if (list.length >= protagonist.tank.max_provisions) return;
+            if (list.length >= tank.max_provisions) return;
 
             list.push(id);
           } else {
@@ -182,7 +214,7 @@ function Provisions() {
       }}
       onClear={() => {
         Tankopedia.mutate((draft) => {
-          draft.protagonist.provisions = [];
+          draft.members[DuelSide.Protagonist].provisions = [];
         });
       }}
     />
@@ -190,19 +222,35 @@ function Provisions() {
 }
 
 function Consumables() {
-  const protagonist = useDuelModules("protagonist");
-  const duel = useLoadoutDuel("protagonist");
+  const tank = useDuelModule(DuelSide.Protagonist, "tank");
+  const gun = useDuelModule(DuelSide.Protagonist, "gun");
+  const selected = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].consumables,
+  );
+  const durationPercent = useCharacteristic(
+    DuelSide.Protagonist,
+    "consumables_duration",
+  ) as number;
+  const cooldownPercent = useCharacteristic(
+    DuelSide.Protagonist,
+    "consumables_cooldown",
+  ) as number;
 
   return (
     <LoadoutConsumables
-      duel={duel}
+      tank={tank}
+      gun={gun}
+      selected={selected}
+      durationPercent={durationPercent}
+      cooldownPercent={cooldownPercent}
+      getDuel={getDuel}
       onToggle={(id) => {
         Tankopedia.mutate((draft) => {
-          const list = draft.protagonist.consumables;
+          const list = draft.members[DuelSide.Protagonist].consumables;
           const index = list.indexOf(id);
 
           if (index === -1) {
-            if (list.length >= protagonist.tank.max_consumables) return;
+            if (list.length >= tank.max_consumables) return;
 
             list.push(id);
           } else {
@@ -212,7 +260,7 @@ function Consumables() {
       }}
       onClear={() => {
         Tankopedia.mutate((draft) => {
-          draft.protagonist.consumables = [];
+          draft.members[DuelSide.Protagonist].consumables = [];
         });
       }}
     />
@@ -225,6 +273,7 @@ function CrewSkills() {
   return (
     <LoadoutSkills
       selected={selected}
+      getDuel={getDuel}
       onChange={(skill, level) => {
         Tankopedia.mutate((draft) => {
           draft.environment.skills[skill] = level;
@@ -249,20 +298,20 @@ function CrewSkills() {
 }
 
 // function Status() {
-//   const status = Tankopedia.use((state) => state.protagonist.status);
+//   const status = Tankopedia.use((state) => state.members[DuelSide.Protagonist].status);
 //
 //   return (
 //     <LoadoutStatus
 //       status={status}
 //       onToggle={(key) => {
 //         Tankopedia.mutate((draft) => {
-//           draft.protagonist.status[key] = !draft.protagonist.status[key];
+//           draft.members[DuelSide.Protagonist].status[key] = !draft.members[DuelSide.Protagonist].status[key];
 //         });
 //       }}
 //       onClear={() => {
 //         Tankopedia.mutate((draft) => {
-//           for (const key in draft.protagonist.status) {
-//             draft.protagonist.status[key as keyof typeof status] = false;
+//           for (const key in draft.members[DuelSide.Protagonist].status) {
+//             draft.members[DuelSide.Protagonist].status[key as keyof typeof status] = false;
 //           }
 //         });
 //       }}
