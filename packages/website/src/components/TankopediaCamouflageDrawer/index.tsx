@@ -65,9 +65,10 @@ function canShow(item: ShopCamouflage, tank: TankDefinition) {
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN:
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY:
       return item.camouflage.tank_id === tank.id;
-  }
 
-  throw new Error(`Unknown camouflage visual type ${item.visualType}`);
+    default:
+      throw new Error(`Unknown camouflage visual type ${item.visualType}`);
+  }
 }
 
 // the game's ATTACHMENT slot, the same split the attachment models build by
