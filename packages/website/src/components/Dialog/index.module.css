@@ -16,7 +16,7 @@
       margin: auto 0 0;
 
       &[data-variant="solid"] {
-        border-radius: var(--space-5) var(--space-5) 0 0;
+        border-radius: var(--sheet-radius);
       }
     }
   }

@@ -1,5 +1,10 @@
-import { Dialog } from "radix-ui";
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { bindSheetDismiss } from "../../core/bindSheetDismiss";
 import { bindSheetScrollAway } from "../../core/bindSheetScrollAway";
 import { ScrollerOrientation } from "../Scroller";
@@ -7,21 +12,33 @@ import { ScrollerCurtains } from "../ScrollerCurtains";
 import { SheetGrabber } from "../SheetGrabber";
 import styles from "./index.module.css";
 
-interface DialogSheetProps {
+interface SheetBodyProps {
   children: ReactNode;
-  // Called right before scrolling the page behind closes the sheet
-  onScrollAway: () => void;
+  // Stays above what scrolls
+  pinned?: ReactNode;
+  // The handle's element, for surfaces with a closing primitive of their own.
+  // The rest close in onClose
+  Close?: "button" | ComponentType<ComponentProps<"button">>;
+  onClose?: () => void;
+  // Given by sheets inside an overlay. Called right before scrolling the page
+  // behind closes the sheet
+  onScrollAway?: () => void;
+  // Whether it also scrolls where it doesn't show as a sheet
+  scrolls?: boolean;
   // Off for content with controls stuck to the top, which would fade too
   startCurtain?: boolean;
 }
 
-// Wraps the children of a dialog's Content, letting it be dragged closed where
-// it shows as a sheet. Everywhere else it has no boxes of its own
-export function DialogSheet({
+// The contents of a panel that can be dragged closed where it shows as a sheet
+export function SheetBody({
   children,
+  pinned,
+  Close = "button",
+  onClose,
   onScrollAway,
+  scrolls = false,
   startCurtain,
-}: DialogSheetProps) {
+}: SheetBodyProps) {
   const handle = useRef<HTMLButtonElement>(null!);
   const surface = useRef<HTMLDivElement>(null!);
 
@@ -36,6 +53,8 @@ export function DialogSheet({
   }, []);
 
   useEffect(() => {
+    if (onScrollAway === undefined) return;
+
     const grip = handle.current;
     const overlay = grip.parentElement!.parentElement!;
 
@@ -47,11 +66,19 @@ export function DialogSheet({
 
   return (
     <>
-      <Dialog.Close ref={handle} className={styles.handle} tabIndex={-1}>
+      <Close
+        ref={handle}
+        type="button"
+        className={styles.handle}
+        tabIndex={-1}
+        onClick={onClose}
+      >
         <SheetGrabber />
-      </Dialog.Close>
+      </Close>
 
-      <div ref={surface} className={styles.surface}>
+      {pinned}
+
+      <div ref={surface} className={styles.surface} data-scrolls={scrolls}>
         <ScrollerCurtains
           orientation={ScrollerOrientation.Vertical}
           startCurtain={startCurtain}

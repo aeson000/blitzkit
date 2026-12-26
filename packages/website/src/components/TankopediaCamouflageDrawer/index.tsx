@@ -23,6 +23,7 @@ import {
 } from "react";
 import { api } from "../../api/dynamic";
 import { camouflageSwatchURL } from "../../core/blitzkit/camouflageSwatchURL";
+import { isSheet } from "../../core/isSheet";
 import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
 import { useStrings } from "../../hooks/useStrings";
@@ -32,18 +33,15 @@ import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constant
 import { CamouflageDrawerTab } from "../../tankopedia/camouflageDrawerTab";
 import { DuelSide } from "../../types/duelSide";
 import { PanelVariant } from "../../ui/panelVariant";
-import { Button } from "../Button";
 import { Card } from "../Card";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { NoResults } from "../NoResults";
-import { ScrollerOrientation } from "../Scroller";
-import { ScrollerCurtains } from "../ScrollerCurtains";
-import { StickyControls, StickyControlsSurface } from "../StickyControls";
+import { SheetBody } from "../SheetBody";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
-import { Tooltip } from "../Tooltip";
+import { TooltipSimple } from "../TooltipSimple";
 import styles from "./index.module.css";
 
 const camouflageDefinitions = await api.camouflages();
@@ -137,11 +135,10 @@ export function TankopediaCamouflageDrawer() {
   const showControls = Tankopedia.use((state) => state.showControls);
   const isModelTab = useAbsoluteSandboxTab(TankopediaSandboxTab.Model);
   const [open, setOpen] = useState(false);
-  // the hundreds of swatches render once the drawer is first opened
-  const [browsed, setBrowsed] = useState(false);
   const [tab, setTab] = useState(CamouflageDrawerTab.Camouflages);
   const [search, setSearch] = useState("");
   const drawer = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   const look = { camouflage, skin, attachment };
 
@@ -275,7 +272,6 @@ export function TankopediaCamouflageDrawer() {
       }
     });
   }, []);
-  const close = useCallback(() => setOpen(false), []);
   const toggleItem = useCallback(
     (item: ShopCamouflage) => {
       if (item === wornCamouflage || item === wornAttachment) {
@@ -284,16 +280,16 @@ export function TankopediaCamouflageDrawer() {
         wear(item);
       }
 
-      close();
+      setOpen(false);
     },
-    [wornCamouflage, wornAttachment, takeOff, wear, close],
+    [wornCamouflage, wornAttachment, takeOff, wear],
   );
   const select = useCallback(
     (item: ShopCamouflage) => {
       wear(item);
-      close();
+      setOpen(false);
     },
-    [wear, close],
+    [wear],
   );
   const toggle = useCallback(
     (next: CamouflageDrawerTab) => {
@@ -309,10 +305,19 @@ export function TankopediaCamouflageDrawer() {
       takeOff(next);
       setTab(next);
       setOpen(true);
-      setBrowsed(true);
+
+      // the top layer lets the sheet out of the viewer and over the navbar
+      // without a portal. Entering it again puts it over a fullscreen viewer
+      if (panel.current!.matches(":popover-open")) panel.current!.hidePopover();
+      if (isSheet()) panel.current!.showPopover();
     },
     [open, shownTab, takeOff],
   );
+  const closeSheet = useCallback(() => {
+    // a drag leaves its offset behind, which would hold the sheet there
+    panel.current!.style.removeProperty("translate");
+    setOpen(false);
+  }, []);
   const changeSearch = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
   }, []);
@@ -333,10 +338,10 @@ export function TankopediaCamouflageDrawer() {
   useEffect(() => {
     if (!open) return;
 
-    // the switcher counts as inside, since its buttons close the panel
+    // the switcher counts as inside, since its buttons close the drawer
     // themselves and a + would otherwise reopen it
     function handlePointerDown(event: PointerEvent) {
-      if (!drawer.current!.contains(event.target as Node)) close();
+      if (!drawer.current!.contains(event.target as Node)) setOpen(false);
     }
 
     window.addEventListener("pointerdown", handlePointerDown, {
@@ -348,7 +353,7 @@ export function TankopediaCamouflageDrawer() {
         capture: true,
       });
     };
-  }, [open, close]);
+  }, [open]);
 
   if (shopGroups.length === 0) return null;
 
@@ -371,9 +376,17 @@ export function TankopediaCamouflageDrawer() {
         />
       </div>
 
-      <Card className={styles.panel} variant={PanelVariant.Bare} inert={!open}>
-        <div className={styles.viewport}>
-          <StickyControls surface={StickyControlsSurface.Dialog}>
+      <Card
+        ref={panel}
+        className={styles.panel}
+        variant={PanelVariant.Bare}
+        popover="manual"
+        inert={!open}
+      >
+        <SheetBody
+          scrolls
+          onClose={closeSheet}
+          pinned={
             <TextField
               placeholder={strings.tanks.camouflage_drawer[shownTab].search}
               value={search}
@@ -382,50 +395,38 @@ export function TankopediaCamouflageDrawer() {
             >
               <MagnifyingGlassIcon />
             </TextField>
-          </StickyControls>
+          }
+        >
+          {groups.length === 0 && (
+            <NoResults
+              body={strings.tanks.camouflage_drawer[shownTab].no_results}
+              action={
+                strings.website.common.tank_search.no_tanks_found.search_again
+              }
+              onAction={clearSearch}
+            />
+          )}
 
-          <div className={styles.items}>
-            {groups.length === 0 && (
-              <NoResults
-                body={strings.tanks.camouflage_drawer[shownTab].no_results}
-                action={
-                  strings.website.common.tank_search.no_tanks_found.search_again
-                }
-                onAction={clearSearch}
-              />
-            )}
+          {groups.map(({ group, camouflages }) => (
+            <div className={styles.grade} key={group}>
+              <Text weight="bold">
+                {unwrap(camouflageDefinitions.groups[group].name)}
+              </Text>
 
-            {browsed &&
-              groups.map(({ group, camouflages }) => (
-                <div className={styles.grade} key={group}>
-                  <Text weight="bold">
-                    {unwrap(camouflageDefinitions.groups[group].name)}
-                  </Text>
-
-                  <div className={styles.swatches}>
-                    {camouflages.map((item) => (
-                      <CamouflageSwatch
-                        key={item.camouflage.id}
-                        item={item}
-                        name={camouflageName(item.camouflage)}
-                        selected={wears(look, item)}
-                        onSelect={select}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-          </div>
-
-          <ScrollerCurtains
-            orientation={ScrollerOrientation.Vertical}
-            startCurtain={false}
-          />
-        </div>
-
-        <Button className={styles.return} size="major" onClick={close}>
-          {strings.tanks.camouflage_drawer.return}
-        </Button>
+              <div className={styles.swatches}>
+                {camouflages.map((item) => (
+                  <CamouflageSwatch
+                    key={item.camouflage.id}
+                    item={item}
+                    name={camouflageName(item.camouflage)}
+                    selected={wears(look, item)}
+                    onSelect={select}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </SheetBody>
       </Card>
     </div>
   );
@@ -448,7 +449,7 @@ const CamouflageSwatch = memo(function CamouflageSwatch({
   const select = useCallback(() => onSelect(item), [item, onSelect]);
 
   return (
-    <Tooltip tooltip={name}>
+    <TooltipSimple tooltip={name}>
       <IconButton
         color={selected ? undefined : "gray"}
         variant={selected ? "solid" : "ghost"}
@@ -463,6 +464,6 @@ const CamouflageSwatch = memo(function CamouflageSwatch({
           src={camouflageSwatchURL(item.camouflage.id)}
         />
       </IconButton>
-    </Tooltip>
+    </TooltipSimple>
   );
 });

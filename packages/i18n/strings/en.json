@@ -346,8 +346,7 @@
         "label": "Attachments",
         "search": "Search attachments...",
         "no_results": "No attachments found."
-      },
-      "return": "Return to Tank"
+      }
     },
 
     "static_armor": {
