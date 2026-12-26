@@ -34,7 +34,7 @@
 
     background-color: var(--gray-2);
 
-    /* DialogSheet scrolls without that padding */
+    /* SheetBody scrolls without that padding */
     @media (pointer: coarse) {
       top: 0;
     }

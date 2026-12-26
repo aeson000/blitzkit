@@ -165,7 +165,7 @@
       min-width: 0;
       max-height: var(--sheet-max-height);
       margin: 0;
-      border-radius: var(--space-5) var(--space-5) 0 0;
+      border-radius: var(--sheet-radius);
 
       .viewport {
         overscroll-behavior: contain;

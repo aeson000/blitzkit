@@ -7,7 +7,7 @@ import { DialogActions } from "../DialogActions";
 import { DialogBody } from "../DialogBody";
 import { DialogField } from "../DialogField";
 import { DialogHeader } from "../DialogHeader";
-import { DialogSheet } from "../DialogSheet";
+import { SheetBody } from "../SheetBody";
 import styles from "./index.module.css";
 
 const Parts = composeRadixComponents(_, styles);
@@ -16,7 +16,7 @@ const Panel = withPanelVariant(Parts.Content);
 interface ContentProps
   extends
     ComponentProps<typeof Panel>,
-    Pick<ComponentProps<typeof DialogSheet>, "startCurtain"> {}
+    Pick<ComponentProps<typeof SheetBody>, "startCurtain"> {}
 
 function Content({
   children,
@@ -46,9 +46,13 @@ function Content({
       {...props}
       onCloseAutoFocus={handleCloseAutoFocus}
     >
-      <DialogSheet onScrollAway={handleScrollAway} startCurtain={startCurtain}>
+      <SheetBody
+        Close={_.Close}
+        onScrollAway={handleScrollAway}
+        startCurtain={startCurtain}
+      >
         {children}
-      </DialogSheet>
+      </SheetBody>
     </Panel>
   );
 }
