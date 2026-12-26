@@ -363,3 +363,21 @@ export function resolveCamouflageFashion(
 
   return fashion;
 }
+
+// every fashion a camouflage resolves to: without overrides, then for each
+// nation's and tank's
+export function camouflageFashions(camouflage: Camouflage) {
+  const fashions: CamouflageFashion[] = [
+    resolveCamouflageFashion(camouflage, "", ""),
+  ];
+
+  for (const [nation, override] of Object.entries(camouflage.overrides)) {
+    fashions.push(resolveCamouflageFashion(camouflage, nation, ""));
+
+    for (const tankKey of Object.keys(override.tanks)) {
+      fashions.push(resolveCamouflageFashion(camouflage, nation, tankKey));
+    }
+  }
+
+  return fashions;
+}

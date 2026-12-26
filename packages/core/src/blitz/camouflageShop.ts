@@ -52,7 +52,6 @@ export type CamouflageSwatch = CamouflageIconSwatch | CamouflageTextureSwatch;
 export interface ShopCamouflage {
   camouflage: Camouflage;
   visualType: CamouflageVisualType;
-  swatch: CamouflageSwatch;
 }
 
 export interface ShopCamouflageGroup {
@@ -125,9 +124,12 @@ function isInSlot(camouflage: Camouflage, slot: CamouflageKind) {
 /**
  * CamoDataProvider::ObtainCamouflageTexture: the camouflage's own icon, else
  * CacheSprite's sprite of its hull texture, whole and untinted, opaque when
- * the animation masks with its alpha
+ * the animation masks with its alpha. Null without a hull texture.
  */
-function camouflageSwatch(camouflage: Camouflage, fashion: CamouflageFashion) {
+export function camouflageSwatch(
+  camouflage: Camouflage,
+  fashion: CamouflageFashion,
+) {
   if (camouflage.icon !== undefined && camouflage.icon !== "") {
     return {
       kind: CamouflageSwatchKind.Icon,
@@ -135,9 +137,13 @@ function camouflageSwatch(camouflage: Camouflage, fashion: CamouflageFashion) {
     } satisfies CamouflageIconSwatch;
   }
 
+  const texture = fashion.decalTextures[CamouflageSlot.Hull];
+
+  if (texture === null) return null;
+
   return {
     kind: CamouflageSwatchKind.Texture,
-    texture: fashion.decalTextures[CamouflageSlot.Hull]!,
+    texture,
     ignoreAlpha: fashion.animation.aniMask,
   } satisfies CamouflageTextureSwatch;
 }
@@ -190,11 +196,9 @@ export function camouflageShopGroups(
       }
     }
 
-    const swatch = camouflageSwatch(camouflage, fashion);
-
     if (!groups.has(camouflage.group)) groups.set(camouflage.group, []);
 
-    groups.get(camouflage.group)!.push({ camouflage, visualType, swatch });
+    groups.get(camouflage.group)!.push({ camouflage, visualType });
     priorities.set(
       camouflage.id,
       camouflageShopPriority(definitions, camouflageShopState(camouflage)),

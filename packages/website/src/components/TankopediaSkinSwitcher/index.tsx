@@ -94,7 +94,7 @@ function SwitcherGroup({
               <LazyImage
                 className={styles["camouflage-icon"]}
                 alt={name}
-                src={camouflageSwatchURL(item)}
+                src={camouflageSwatchURL(item.camouflage.id)}
               />
             </IconButton>
           </Tooltip>
@@ -115,7 +115,7 @@ function SwitcherGroup({
               key={worn.camouflage.id}
               className={styles["camouflage-icon"]}
               alt={camouflageName(worn.camouflage)}
-              src={camouflageSwatchURL(worn)}
+              src={camouflageSwatchURL(worn.camouflage.id)}
             />
           ) : (
             <CamouflageAddIcon />

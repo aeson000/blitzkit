@@ -460,7 +460,7 @@ const CamouflageSwatch = memo(function CamouflageSwatch({
         <LazyImage
           className={styles["camouflage-icon"]}
           alt={name}
-          src={camouflageSwatchURL(item)}
+          src={camouflageSwatchURL(item.camouflage.id)}
         />
       </IconButton>
     </Tooltip>
