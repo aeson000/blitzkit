@@ -3,10 +3,10 @@ import { IMAGE_QUALITY } from "../../config/images";
 
 export async function extractPackedIcon(
   texture: sharp.Sharp,
-  sizes: number[],
-  size?: number,
+  rect: number[],
+  outputSize?: number,
 ) {
-  const [left, top, width, height] = sizes;
+  const [left, top, width, height] = rect;
   const bounds = [left, top, width, height];
 
   if (!bounds.every(Number.isInteger)) {
@@ -35,7 +35,7 @@ export async function extractPackedIcon(
   return await texture
     .clone()
     .extract({ left, top, width, height })
-    .resize(size, size)
+    .resize(outputSize, outputSize)
     .webp({ quality: IMAGE_QUALITY })
     .toBuffer();
 }
