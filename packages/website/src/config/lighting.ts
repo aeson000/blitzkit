@@ -1,7 +1,5 @@
 import { blueDark, orangeDark } from "@radix-ui/colors";
-import type { ContactShadows } from "@react-three/drei";
 import type { ThreeElements } from "@react-three/fiber";
-import type { ComponentProps } from "react";
 import { degToRad } from "three/src/math/MathUtils.js";
 
 export const SPOT_LIGHT_COUNT = 3;
@@ -33,15 +31,3 @@ export const REFLECTION_SUN_HEIGHT = 15;
 export const REFLECTION_SUN_INTENSITY = 0.75;
 export const REFLECTION_SUN_FALLOFF = 2 ** 2;
 export const REFLECTION_HORIZON_FADE = 2 ** -3;
-
-export const CONTACT_SHADOW = {
-  // drei's ContactShadows defaults its scale to 10, which multiplies the size
-  scale: 10,
-  width: 1.5,
-  height: 1.5,
-  near: 0,
-  far: 1,
-  opacity: 2 ** 1,
-  blur: 2 ** 1,
-  resolution: 2 ** 6,
-} satisfies ComponentProps<typeof ContactShadows>;

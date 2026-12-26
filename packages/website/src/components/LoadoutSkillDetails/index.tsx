@@ -3,19 +3,24 @@ import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { describeSkillEffect } from "../../tankopedia/describe";
+import { compareSkill } from "../../tankopedia/loadoutChanges";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { LoadoutDetails } from "../LoadoutDetails";
 import { LoadoutDetailsHeader } from "../LoadoutDetailsHeader";
+import { LoadoutEffects } from "../LoadoutEffects";
 
 const skills = await api.skills();
 
 interface LoadoutSkillDetailsProps {
   skill: string;
   level: number;
+  getDuel?: () => LoadoutDuel;
 }
 
 export function LoadoutSkillDetails({
   skill,
   level,
+  getDuel,
 }: LoadoutSkillDetailsProps) {
   const strings = useStrings();
   const unwrap = useUnwrapper();
@@ -52,6 +57,17 @@ export function LoadoutSkillDetails({
         <LoadoutDetailsHeader
           title={strings.tanks.loadout.skill_tip}
           description={unwrap(tip)}
+        />
+      )}
+
+      {/* Keyed by the level since the effects otherwise stay as they opened */}
+      {getDuel !== undefined && (
+        <LoadoutEffects
+          key={shownLevel}
+          getDuel={getDuel}
+          compare={({ environment }) =>
+            compareSkill(environment, skill, shownLevel)
+          }
         />
       )}
     </LoadoutDetails>
